@@ -548,37 +548,68 @@ function About() {
 
 function Work() {
   const prefersReduced = useReducedMotion();
+  const isDesktop = useIsDesktop();
   const [open, setOpen] = useState(0);
+  const rowRefs = useRef([]);
+
+  // On touch / mobile viewports without hover, spotlight each row smoothly as it enters view
+  useEffect(() => {
+    if (isDesktop) return;
+    const els = rowRefs.current.filter(Boolean);
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (!visible.length) return;
+        const centerY = window.innerHeight * 0.5;
+        visible.sort(
+          (a, b) =>
+            Math.abs(a.boundingClientRect.top + a.boundingClientRect.height / 2 - centerY) -
+            Math.abs(b.boundingClientRect.top + b.boundingClientRect.height / 2 - centerY)
+        );
+        const idx = Number(visible[0].target.dataset.workIndex);
+        if (!Number.isNaN(idx)) setOpen(idx);
+      },
+      { rootMargin: '-32% 0px -32% 0px', threshold: 0.1 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [isDesktop]);
+
   return (
     <section id="work" className="bg-[var(--bg)] px-5 pt-20 pb-20 text-[var(--ink)] sm:px-6 sm:pt-28 sm:pb-32 md:px-10">
       <h2 className="text-[12.5vw] font-bold tracking-tighter uppercase text-[var(--ink)] sm:text-6xl md:text-9xl"><Words text="Experience" /></h2>
       <div className="mt-8 border-t border-[var(--line)] sm:mt-12">
         {WORK.map((w, i) => (
-          <motion.div
-            key={w.org}
-            onHoverStart={() => setOpen(i)}
-            onClick={() => setOpen(i)}
-            data-cursor="View"
-            className="relative overflow-hidden border-b border-[var(--line)] py-6 sm:py-8"
-          >
+          <div key={w.org} className="border-b border-[var(--line)] py-2 sm:py-2.5">
             <motion.div
-              animate={{ y: open === i ? '0%' : '101%' }}
-              transition={prefersReduced ? { duration: 0.01 } : { duration: 0.45, ease: [0.7, 0, 0.2, 1] }}
-              style={{ background: 'linear-gradient(135deg, var(--stage) 0%, var(--stage-end) 100%)' }}
-              className="absolute inset-0"
-            />
-            <div className={`relative flex flex-col gap-2.5 transition-colors duration-300 md:flex-row md:items-center md:justify-between md:gap-4 ${open === i ? 'text-[var(--bg)]' : 'text-[var(--ink)]'}`}>
-              <div className="flex items-start justify-between gap-3 md:block">
-                <div>
-                  <h3 className="text-2xl font-medium tracking-tight sm:text-3xl md:text-5xl">{w.role}</h3>
-                  <p className={`serif text-lg transition-colors duration-300 sm:text-xl ${open === i ? 'text-[var(--pink)]' : 'text-[var(--violet)]'}`}>{w.org}</p>
+              ref={(el) => { rowRefs.current[i] = el; }}
+              data-work-index={i}
+              onHoverStart={() => { if (isDesktop) setOpen(i); }}
+              onClick={() => setOpen(i)}
+              data-cursor="View"
+              className="relative overflow-hidden rounded-2xl px-5 py-6 sm:rounded-3xl sm:px-7 sm:py-7 md:px-9 md:py-8"
+            >
+              <motion.div
+                initial={false}
+                animate={{ y: open === i ? '0%' : '102%', opacity: open === i ? 1 : 0 }}
+                transition={prefersReduced ? { duration: 0.01 } : { duration: 0.45, ease: [0.7, 0, 0.2, 1] }}
+                style={{ background: 'linear-gradient(135deg, var(--stage) 0%, var(--stage-end) 100%)' }}
+                className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl"
+              />
+              <div className={`relative flex flex-col gap-2.5 transition-colors duration-300 md:flex-row md:items-center md:justify-between md:gap-8 ${open === i ? 'text-[var(--bg)]' : 'text-[var(--ink)]'}`}>
+                <div className="flex items-start justify-between gap-3 md:min-w-[260px] md:block">
+                  <div>
+                    <h3 className="text-2xl font-medium tracking-tight sm:text-3xl md:text-5xl">{w.role}</h3>
+                    <p className={`serif text-lg transition-colors duration-300 sm:text-xl ${open === i ? 'text-[var(--pink)]' : 'text-[var(--violet)]'}`}>{w.org}</p>
+                  </div>
+                  <span className="mono shrink-0 pt-1 md:hidden">{w.when}</span>
                 </div>
-                <span className="mono shrink-0 pt-1 md:hidden">{w.when}</span>
+                <p className={`max-w-md text-sm leading-relaxed ${open === i ? 'text-[var(--bg)]/85' : 'text-[var(--ink-muted)]'}`}>{w.text}</p>
+                <span className="mono hidden shrink-0 md:inline">{w.when}</span>
               </div>
-              <p className={`max-w-md text-sm leading-relaxed ${open === i ? 'text-[var(--bg)]/85' : 'text-[var(--ink-muted)]'}`}>{w.text}</p>
-              <span className="mono hidden shrink-0 md:inline">{w.when}</span>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         ))}
       </div>
     </section>
