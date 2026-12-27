@@ -288,12 +288,9 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
       const w = area.clientWidth;
       const h = area.clientHeight;
       if (!w) return;
-      const isMobile = window.innerWidth < 768;
-      // Reserve slim header + single-line hint (+ compact d-pad on mobile)
-      const chromeH = isMobile ? 116 : 44;
-      const maxMobileH = Math.round(window.innerHeight * 0.42);
-      const availH = isMobile ? maxMobileH : Math.max(180, h - chromeH);
-      const next = Math.max(180, Math.floor(Math.min(w, availH)));
+      const chromeH = 44;
+      const availH = Math.max(164, h - chromeH);
+      const next = Math.max(164, Math.floor(Math.min(w, availH)));
       setBoardPx((prev) => (Math.abs(prev - next) >= 2 ? next : prev));
     };
     measure();
@@ -988,18 +985,8 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
 
         {/* Single-line hint directly below board */}
         <p style={{ maxWidth: boardPx }} className="mono mt-1 truncate whitespace-nowrap text-center text-[10px] tracking-[0.04em] text-[var(--ink-muted)]">
-          Arrows or WASD - edges wrap
+          Swipe, arrows or WASD - edges wrap
         </p>
-
-        {/* Mobile directional buttons */}
-        <div className="mt-1.5 grid w-full max-w-[144px] grid-cols-3 gap-1 md:hidden">
-          <div />
-          <button type="button" onClick={() => queueDir('UP')} aria-label="Move up" className="mono rounded-lg border border-[var(--line)] bg-[var(--bg)] py-1 text-center">↑</button>
-          <div />
-          <button type="button" onClick={() => queueDir('LEFT')} aria-label="Move left" className="mono rounded-lg border border-[var(--line)] bg-[var(--bg)] py-1 text-center">←</button>
-          <button type="button" onClick={() => queueDir('DOWN')} aria-label="Move down" className="mono rounded-lg border border-[var(--line)] bg-[var(--bg)] py-1 text-center">↓</button>
-          <button type="button" onClick={() => queueDir('RIGHT')} aria-label="Move right" className="mono rounded-lg border border-[var(--line)] bg-[var(--bg)] py-1 text-center">→</button>
-        </div>
       </div>
 
       {/* Screen reader live announcements */}

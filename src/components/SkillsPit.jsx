@@ -804,7 +804,7 @@ export default function SkillsPit({ skills }) {
   return (
     <div className="mt-8">
       {/* Category legend & pit toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-white/55 px-4 py-3 shadow-[0_6px_24px_rgba(42,27,77,0.05)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-white/55 px-3 py-2.5 shadow-[0_6px_24px_rgba(42,27,77,0.05)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter highlight by skill category">
           {legend.map((cat) => {
             const isSelected = activeCategory === cat.label;
@@ -865,7 +865,7 @@ export default function SkillsPit({ skills }) {
           style={{
             background: 'linear-gradient(145deg, rgba(242, 235, 254, 0.94) 0%, rgba(252, 236, 246, 0.90) 100%)',
           }}
-          className="relative h-[62vh] min-h-[430px] w-full overflow-hidden rounded-[calc(2rem-1.5px)] shadow-[inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-md md:h-[74vh] md:min-h-[540px]"
+          className="relative h-[56svh] min-h-[390px] w-full overflow-hidden rounded-[calc(2rem-1.5px)] shadow-[inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-md sm:h-[62svh] sm:min-h-[430px] md:h-[74vh] md:min-h-[540px]"
         >
         {/* Subtle corner metadata inside bucket */}
         <div

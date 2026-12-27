@@ -83,6 +83,20 @@ const INFO = [
 const SKILLS = ['React', 'JavaScript', 'Tailwind', 'Three.js', 'Framer Motion', 'Node.js', 'Express', 'REST', 'MongoDB', 'ChromaDB', 'RAG', 'Git', 'Postman', 'Vercel', 'Render'];
 
 /* ---------- SMALL PIECES ---------- */
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
+  return isDesktop;
+}
+
 function Cursor() {
   const prefersReduced = useReducedMotion();
   const x = useMotionValue(-100), y = useMotionValue(-100);
@@ -111,13 +125,13 @@ function Magnetic({ children, className = '' }) {
   const x = useSpring(0, { stiffness: 200, damping: 15 }), y = useSpring(0, { stiffness: 200, damping: 15 });
   return (
     <motion.div ref={ref} style={prefersReduced ? undefined : { x, y }} className={`inline-block ${className}`}
-      onMouseMove={(e) => {
-        if (prefersReduced) return;
+      onPointerMove={(e) => {
+        if (prefersReduced || e.pointerType !== 'mouse') return;
         const r = ref.current.getBoundingClientRect();
         x.set((e.clientX - r.left - r.width / 2) * 0.35);
         y.set((e.clientY - r.top - r.height / 2) * 0.35);
       }}
-      onMouseLeave={() => { x.set(0); y.set(0); }}>{children}</motion.div>
+      onPointerLeave={() => { x.set(0); y.set(0); }}>{children}</motion.div>
   );
 }
 
@@ -147,7 +161,7 @@ function ScrollParagraph({ text }) {
   const ref = useRef(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.5'] });
   const ws = text.split(' ');
-  return <p ref={ref} className="text-3xl md:text-5xl leading-[1.15] font-medium tracking-tight">
+  return <p ref={ref} className="text-2xl leading-[1.22] font-medium tracking-tight sm:text-3xl sm:leading-[1.16] md:text-5xl md:leading-[1.15]">
     {ws.map((w, i) => <ScrollWord key={i} w={w} p={p} range={[i / ws.length, (i + 1) / ws.length]} reduced={prefersReduced} />)}
   </p>;
 }
@@ -246,10 +260,10 @@ function Nav({ lenisRef }) {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-4 z-[95] flex justify-center px-4">
+      <div className="pointer-events-none fixed inset-x-0 top-3 z-[95] flex justify-center px-3.5 sm:top-4 sm:px-4">
         <nav
           aria-label="Primary"
-          className="pointer-events-auto relative flex w-full max-w-[720px] items-center justify-between overflow-hidden rounded-full border border-[var(--line)] bg-[var(--nav-surface)] px-4 py-2.5 text-[var(--ink)] backdrop-blur-md shadow-[0_12px_36px_rgba(42,27,77,0.10)]"
+          className="pointer-events-auto relative flex w-full max-w-[720px] items-center justify-between overflow-hidden rounded-full border border-[var(--line)] bg-[var(--nav-surface)] px-3.5 py-2 text-[var(--ink)] backdrop-blur-md shadow-[0_12px_36px_rgba(42,27,77,0.10)] sm:px-4 sm:py-2.5"
         >
           <a href="#top" onClick={(e) => scrollTo(e, '#top')} className="px-2 font-bold tracking-tight" data-cursor="Top">
             AS<span className="serif text-[var(--violet)]">.</span>
@@ -321,7 +335,7 @@ function Nav({ lenisRef }) {
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: '-6%' }}
             transition={prefersReduced ? { duration: 0.01 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             style={{ background: 'linear-gradient(160deg, var(--bg) 0%, #EFE6FB 65%, #FCEBF4 100%)' }}
-            className="fixed inset-0 z-[98] flex flex-col justify-between px-6 py-6 text-[var(--ink)] touch-none md:hidden"
+            className="fixed inset-0 z-[98] flex flex-col justify-between overflow-y-auto px-5 py-6 text-[var(--ink)] touch-none sm:px-6 md:hidden"
           >
             <div className="flex items-center justify-between">
               <a href="#top" onClick={(e) => scrollTo(e, '#top')} className="text-lg font-bold tracking-tight">
@@ -348,7 +362,7 @@ function Nav({ lenisRef }) {
                     initial={prefersReduced ? false : { opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={prefersReduced ? { duration: 0.01 } : { delay: 0.05 + i * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className="text-5xl font-bold tracking-tighter uppercase"
+                    className="text-4xl font-bold tracking-tighter uppercase sm:text-5xl"
                   >
                     {l}
                   </motion.a>
@@ -390,53 +404,53 @@ function Hero({ ready }) {
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
   const fade = useTransform(scrollYProgress, [0, 0.9], [1, 0.25]);
   return (
-    <section id="top" ref={ref} className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[var(--bg)] px-6 pb-10 pt-28 text-[var(--ink)] md:px-10">
-      {/* Edge-less atmospheric glow and contact shadow behind the robot so teal wireframe stays crisp on cream */}
+    <section id="top" ref={ref} className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[var(--bg)] px-5 pb-8 pt-24 text-[var(--ink)] sm:px-6 sm:pb-10 sm:pt-28 md:px-10">
+      {/* Edge-less atmospheric glow behind the robot so teal wireframe stays crisp on cream */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-12%] top-[12%] z-0 h-[520px] w-[90vw] rounded-full blur-3xl md:right-[-6%] md:top-[8%] md:h-[78%] md:w-[64%]"
+        className="pointer-events-none absolute left-1/2 top-[38%] z-0 h-[340px] w-[96vw] -translate-x-1/2 rounded-full blur-3xl sm:h-[440px] md:left-auto md:right-[-6%] md:top-[8%] md:h-[78%] md:w-[64%] md:translate-x-0"
         style={{
           background:
             'radial-gradient(circle at 50% 48%, rgba(75, 46, 131, 0.24) 0%, rgba(185, 167, 245, 0.34) 36%, rgba(247, 168, 208, 0.18) 54%, transparent 72%)',
         }}
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[22%] left-1/2 z-0 h-16 w-[62vw] -translate-x-1/2 rounded-full blur-2xl md:bottom-[20%] md:left-auto md:right-[10%] md:w-[34%] md:translate-x-0"
-        style={{
-          background: 'radial-gradient(ellipse at center, rgba(42, 27, 77, 0.22) 0%, transparent 70%)',
-        }}
-      />
 
-      <div className="relative flex flex-1 flex-col justify-between gap-8 md:justify-center">
+      <div className="relative flex flex-1 flex-col justify-between gap-4 sm:gap-8 md:justify-center">
         <motion.div style={prefersReduced ? undefined : { y, opacity: fade }} className="pointer-events-none relative z-10 max-w-3xl">
-          <p className="mono mb-6 flex items-center gap-2 text-[var(--violet)]">
+          <p className="mono mb-4 flex items-center gap-2 text-[var(--violet)] sm:mb-6">
             <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none">
               <path d="M3.5 3v6.5h9M9.5 6.5l3 3-3 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             Open for summer internships 2027
           </p>
-          <h1 className="text-[17vw] sm:text-[14vw] lg:text-[9.6vw] font-bold leading-[0.86] tracking-tighter uppercase text-[var(--ink)]">
+          <h1 className="text-[15.2vw] sm:text-[13.5vw] lg:text-[9.6vw] font-bold leading-[0.86] tracking-tighter uppercase text-[var(--ink)]">
             <Words text="Abhinav" ready={ready} /><br />
             <span className="serif normal-case text-[var(--violet)]"><Words text="Sharma" delay={0.14} ready={ready} /></span>
           </h1>
-          <p className="mt-7 max-w-md text-lg text-[var(--ink-muted)]">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-[var(--ink-muted)] sm:mt-7 sm:text-lg">
             Full Stack developer at VIT Vellore. I build interfaces that feel finished, then wire up the backend to make them real. Co-Secretary at IEEE PELS, VIT Vellore.
           </p>
         </motion.div>
 
-        {/* 3D piece: untouched, sits directly on transparent canvas, larger and centered below on mobile */}
-        <div className="relative z-[5] mx-auto h-[340px] w-[90vw] sm:h-[400px] md:pointer-events-auto md:absolute md:inset-y-0 md:right-[-4%] md:mx-0 md:h-full md:w-[66%] md:scale-[1.12]">
+        {/* 3D piece: untouched, sits directly on transparent canvas, centered cleanly on mobile */}
+        <div className="relative z-[5] mx-auto h-[280px] w-[92vw] sm:h-[370px] md:pointer-events-auto md:absolute md:inset-y-0 md:right-[-4%] md:mx-0 md:h-full md:w-[66%] md:scale-[1.12]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-2 left-1/2 z-0 h-8 w-[64%] -translate-x-1/2 rounded-full blur-2xl md:bottom-[14%] md:h-14 md:w-[52%]"
+            style={{
+              background: 'radial-gradient(ellipse at center, rgba(42, 27, 77, 0.22) 0%, transparent 70%)',
+            }}
+          />
           <HeroScene />
         </div>
       </div>
 
-      <div className="relative z-10 mt-10 grid grid-cols-2 gap-6 border-t border-[var(--line)] pt-6 md:grid-cols-4">
+      <div className="relative z-10 mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-[var(--line)] pt-5 sm:mt-10 sm:gap-6 sm:pt-6 md:grid-cols-4">
         {INFO.map(([k, a, b]) => (
           <div key={k}>
             <p className="mono text-[var(--violet)]">{k}</p>
-            <p className="mt-2 font-medium text-[var(--ink)]">{a}</p>
-            <p className="text-sm text-[var(--ink-muted)]">{b}</p>
+            <p className="mt-1.5 text-sm font-medium text-[var(--ink)] sm:mt-2 sm:text-base">{a}</p>
+            <p className="text-xs text-[var(--ink-muted)] sm:text-sm">{b}</p>
           </div>
         ))}
       </div>
@@ -509,11 +523,11 @@ function Marquee() {
         ...(prefersReduced ? {} : { skewX: skew }),
         background: 'linear-gradient(90deg, var(--lavender) 0%, var(--pink) 50%, var(--lavender) 100%)',
       }}
-      className="marquee-wrap border-y border-[var(--line)] py-4 text-[var(--ink)] overflow-hidden"
+      className="marquee-wrap border-y border-[var(--line)] py-3 text-[var(--ink)] overflow-hidden sm:py-4"
     >
-      <div className="marquee-track flex w-max gap-10 whitespace-nowrap text-3xl md:text-5xl font-bold uppercase tracking-tight" style={{ animation: prefersReduced ? 'none' : 'marquee 30s linear infinite' }}>
+      <div className="marquee-track flex w-max gap-6 whitespace-nowrap text-2xl font-bold uppercase tracking-tight sm:gap-8 sm:text-3xl md:gap-10 md:text-5xl" style={{ animation: prefersReduced ? 'none' : 'marquee 30s linear infinite' }}>
         {row.map((s, i) => (
-          <span key={i} className="flex items-center gap-10">
+          <span key={i} className="flex items-center gap-6 sm:gap-8 md:gap-10">
             {s}
             <MarqueeGlyph index={i} />
           </span>
@@ -525,8 +539,8 @@ function Marquee() {
 
 function About() {
   return (
-    <section id="about" className="bg-[var(--bg)] text-[var(--ink)] px-6 pt-32 pb-20 md:px-10">
-      <p className="mono mb-10 text-[var(--violet)]">( About )</p>
+    <section id="about" className="bg-[var(--bg)] px-5 pt-20 pb-14 text-[var(--ink)] sm:px-6 sm:pt-28 sm:pb-20 md:px-10">
+      <p className="mono mb-6 text-[var(--violet)] sm:mb-10">( About )</p>
       <ScrollParagraph text="I'm a third-year CS student who likes the part of software people actually touch. I care about clear structure, good motion and things that don't break at 2 a.m. during a hackathon, because I've had to fix those live." />
     </section>
   );
@@ -536,16 +550,16 @@ function Work() {
   const prefersReduced = useReducedMotion();
   const [open, setOpen] = useState(0);
   return (
-    <section id="work" className="bg-[var(--bg)] text-[var(--ink)] px-6 pt-28 pb-32 md:px-10">
-      <h2 className="text-6xl md:text-9xl font-bold tracking-tighter uppercase text-[var(--ink)]"><Words text="Experience" /></h2>
-      <div className="mt-12 border-t border-[var(--line)]">
+    <section id="work" className="bg-[var(--bg)] px-5 pt-20 pb-20 text-[var(--ink)] sm:px-6 sm:pt-28 sm:pb-32 md:px-10">
+      <h2 className="text-[12.5vw] font-bold tracking-tighter uppercase text-[var(--ink)] sm:text-6xl md:text-9xl"><Words text="Experience" /></h2>
+      <div className="mt-8 border-t border-[var(--line)] sm:mt-12">
         {WORK.map((w, i) => (
           <motion.div
             key={w.org}
             onHoverStart={() => setOpen(i)}
             onClick={() => setOpen(i)}
             data-cursor="View"
-            className="relative border-b border-[var(--line)] py-8 overflow-hidden"
+            className="relative overflow-hidden border-b border-[var(--line)] py-6 sm:py-8"
           >
             <motion.div
               animate={{ y: open === i ? '0%' : '101%' }}
@@ -553,13 +567,16 @@ function Work() {
               style={{ background: 'linear-gradient(135deg, var(--stage) 0%, var(--stage-end) 100%)' }}
               className="absolute inset-0"
             />
-            <div className={`relative flex flex-col gap-3 transition-colors duration-300 md:flex-row md:items-center md:justify-between ${open === i ? 'text-[var(--bg)]' : 'text-[var(--ink)]'}`}>
-              <div>
-                <h3 className="text-3xl md:text-5xl font-medium tracking-tight">{w.role}</h3>
-                <p className={`serif text-xl transition-colors duration-300 ${open === i ? 'text-[var(--pink)]' : 'text-[var(--violet)]'}`}>{w.org}</p>
+            <div className={`relative flex flex-col gap-2.5 transition-colors duration-300 md:flex-row md:items-center md:justify-between md:gap-4 ${open === i ? 'text-[var(--bg)]' : 'text-[var(--ink)]'}`}>
+              <div className="flex items-start justify-between gap-3 md:block">
+                <div>
+                  <h3 className="text-2xl font-medium tracking-tight sm:text-3xl md:text-5xl">{w.role}</h3>
+                  <p className={`serif text-lg transition-colors duration-300 sm:text-xl ${open === i ? 'text-[var(--pink)]' : 'text-[var(--violet)]'}`}>{w.org}</p>
+                </div>
+                <span className="mono shrink-0 pt-1 md:hidden">{w.when}</span>
               </div>
-              <p className={`max-w-md text-sm ${open === i ? 'text-[var(--bg)]/85' : 'text-[var(--ink-muted)]'}`}>{w.text}</p>
-              <span className="mono">{w.when}</span>
+              <p className={`max-w-md text-sm leading-relaxed ${open === i ? 'text-[var(--bg)]/85' : 'text-[var(--ink-muted)]'}`}>{w.text}</p>
+              <span className="mono hidden shrink-0 md:inline">{w.when}</span>
             </div>
           </motion.div>
         ))}
@@ -570,6 +587,7 @@ function Work() {
 
 function Card({ p, progress }) {
   const prefersReduced = useReducedMotion();
+  const isDesktop = useIsDesktop();
   const [hovered, setHovered] = useState(false);
   const mx = useMotionValue(0), my = useMotionValue(0);
   const rx = useSpring(0, { stiffness: 260, damping: 24 });
@@ -580,7 +598,7 @@ function Card({ p, progress }) {
   const domain = p.live.replace(/^https?:\/\//, '');
 
   const handleMove = (e) => {
-    if (prefersReduced) return;
+    if (prefersReduced || e.pointerType !== 'mouse') return;
     const r = e.currentTarget.getBoundingClientRect();
     const px = e.clientX - r.left;
     const py = e.clientY - r.top;
@@ -599,15 +617,15 @@ function Card({ p, progress }) {
   return (
     <motion.div
       style={prefersReduced ? undefined : { perspective: 1100, rotateX: rx, rotateY: ry }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHovered(true); }}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
       data-cursor="Open"
-      className="card-grad-border group relative w-[86vw] shrink-0 rounded-[28px] p-[1.5px] shadow-[0_24px_60px_rgba(20,10,45,0.34)] md:w-[68vw] lg:w-[62vw] max-w-[860px]"
+      className="card-grad-border group relative h-[68svh] min-h-[440px] max-h-[540px] w-[88vw] max-w-[860px] shrink-0 rounded-[24px] p-[1.5px] shadow-[0_24px_60px_rgba(20,10,45,0.34)] sm:w-[82vw] sm:rounded-[28px] md:h-[62vh] md:min-h-[460px] md:max-h-[560px] md:w-[80vw] lg:w-[62vw]"
     >
       <article
         style={{ backgroundColor: p.tint.card }}
-        className="relative grid h-full max-h-[72vh] grid-cols-1 gap-5 overflow-hidden rounded-[26.5px] p-5 text-[var(--ink)] sm:p-7 md:h-[62vh] md:min-h-[450px] md:grid-cols-12 md:items-center md:gap-7 md:p-9"
+        className="relative flex h-full flex-col justify-between gap-3 overflow-hidden rounded-[22.5px] p-4 text-[var(--ink)] sm:gap-4 sm:rounded-[26.5px] sm:p-6 md:grid md:grid-cols-12 md:items-center md:gap-7 md:p-9"
       >
         {/* Cursor glare */}
         {!prefersReduced && (
@@ -620,46 +638,46 @@ function Card({ p, progress }) {
         )}
 
         {/* Oversized outlined number */}
-        <span aria-hidden="true" className="outlined-num pointer-events-none absolute right-6 top-2 z-0 select-none font-bold text-[5.5rem] leading-none tracking-tighter md:text-[7.5rem]">
+        <span aria-hidden="true" className="outlined-num pointer-events-none absolute right-4 top-2 z-0 select-none font-bold text-[4rem] leading-none tracking-tighter opacity-65 sm:right-6 sm:text-[5.5rem] md:text-[7.5rem] md:opacity-100">
           {p.n}
         </span>
 
         {/* Text column */}
-        <motion.div style={prefersReduced ? undefined : { x: textX }} className="relative z-10 flex flex-col justify-between md:col-span-6">
+        <motion.div style={prefersReduced || !isDesktop ? undefined : { x: textX }} className="relative z-10 flex flex-col justify-between md:col-span-6">
           <div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 sm:gap-2.5">
               <span className="mono font-medium text-[var(--violet)]">{p.n}</span>
-              <span className="h-px w-8 bg-[var(--ink)]/20" />
-              <span className="mono text-[var(--ink-muted)]">{domain}</span>
+              <span className="hidden h-px w-8 bg-[var(--ink)]/20 md:inline-block" />
+              <span className="mono hidden text-[var(--ink-muted)] md:inline">{domain}</span>
             </div>
-            <h3 className="mt-2.5 text-2xl font-bold tracking-tighter text-[var(--ink)] sm:text-3xl md:text-4xl">{p.title}</h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)] md:text-[15px]">{p.line}</p>
-            <ul className="mt-3.5 hidden space-y-1 text-xs text-[var(--ink-muted)] sm:block md:text-sm">
+            <h3 className="mt-1 text-xl font-bold tracking-tighter text-[var(--ink)] sm:mt-2.5 sm:text-3xl md:text-4xl">{p.title}</h3>
+            <p className="mt-1.5 line-clamp-3 text-xs leading-snug text-[var(--ink-muted)] sm:mt-2.5 sm:line-clamp-none sm:text-sm sm:leading-relaxed md:text-[15px]">{p.line}</p>
+            <ul className="mt-3 hidden space-y-1 text-xs text-[var(--ink-muted)] sm:block md:text-sm">
               {p.pts.map((t) => <li key={t}>— {t}</li>)}
             </ul>
           </div>
 
-          <div className="mt-4">
-            <div className="flex flex-wrap gap-1.5">
+          <div className="mt-2.5 sm:mt-4">
+            <div className="flex flex-wrap gap-1 sm:gap-1.5">
               {p.stack.map((s, idx) => (
                 <motion.span
                   key={s}
                   animate={prefersReduced ? undefined : { y: hovered ? -2 : 0 }}
                   transition={prefersReduced ? undefined : { duration: 0.25, delay: hovered ? idx * 0.04 : 0 }}
                   style={{ backgroundColor: p.tint.pill, borderColor: p.tint.border }}
-                  className="mono rounded-full border px-3 py-1 text-[var(--ink)]"
+                  className="mono rounded-full border px-2.5 py-0.5 text-[10px] text-[var(--ink)] sm:px-3 sm:py-1 sm:text-[0.72rem]"
                 >
                   {s}
                 </motion.span>
               ))}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-4 sm:gap-2.5">
               <a
                 href={p.live}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mono rounded-full bg-[var(--violet)] px-4 py-2 text-white transition-colors hover:bg-[var(--stage)]"
+                className="mono rounded-full bg-[var(--violet)] px-3.5 py-1.5 text-[11px] text-white transition-colors hover:bg-[var(--stage)] sm:px-4 sm:py-2 sm:text-[0.72rem]"
               >
                 Live ↗
               </a>
@@ -667,7 +685,7 @@ function Card({ p, progress }) {
                 href={p.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mono rounded-full border border-[var(--line)] bg-white/75 px-4 py-2 text-[var(--ink)] transition-colors hover:border-[var(--violet)] hover:text-[var(--violet)]"
+                className="mono rounded-full border border-[var(--line)] bg-white/75 px-3.5 py-1.5 text-[11px] text-[var(--ink)] transition-colors hover:border-[var(--violet)] hover:text-[var(--violet)] sm:px-4 sm:py-2 sm:text-[0.72rem]"
               >
                 GitHub ↗
               </a>
@@ -677,27 +695,27 @@ function Card({ p, progress }) {
 
         {/* Browser-window device preview */}
         <motion.div
-          style={prefersReduced ? undefined : { x: previewX }}
-          className="relative z-10 md:col-span-6"
+          style={prefersReduced || !isDesktop ? undefined : { x: previewX }}
+          className="relative z-10 w-full md:col-span-6"
         >
-          <div className="overflow-hidden rounded-2xl border border-[var(--ink)]/12 bg-white shadow-[0_14px_34px_rgba(30,22,48,0.12)] transition-transform duration-300 ease-out group-hover:-translate-y-1.5">
-            <div className="flex items-center justify-between border-b border-[var(--ink)]/10 bg-[var(--bg)] px-3.5 py-2">
+          <div className="mx-auto w-full overflow-hidden rounded-xl border border-[var(--ink)]/12 bg-white shadow-[0_14px_34px_rgba(30,22,48,0.12)] transition-transform duration-300 ease-out group-hover:-translate-y-1.5 sm:rounded-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--ink)]/10 bg-[var(--bg)] px-3 py-1.5 sm:px-3.5 sm:py-2">
               <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#F7A8D0]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#B9A7F5]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#3DDBC2]" />
+                <span className="h-2 w-2 rounded-full bg-[#F7A8D0] sm:h-2.5 sm:w-2.5" />
+                <span className="h-2 w-2 rounded-full bg-[#B9A7F5] sm:h-2.5 sm:w-2.5" />
+                <span className="h-2 w-2 rounded-full bg-[#3DDBC2] sm:h-2.5 sm:w-2.5" />
               </div>
-              <span className="mono max-w-[68%] truncate rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] text-[var(--ink-muted)]">
+              <span className="mono max-w-[68%] truncate rounded-full bg-white/80 px-2 py-0.5 text-[9px] text-[var(--ink-muted)] sm:px-2.5 sm:text-[10px]">
                 {p.title}
               </span>
-              <span className="w-6" aria-hidden="true" />
+              <span className="w-5 sm:w-6" aria-hidden="true" />
             </div>
-            <div className="aspect-[16/10] w-full overflow-hidden bg-[var(--stage)]/10">
+            <div className="h-[168px] w-full overflow-hidden bg-[var(--stage)]/10 sm:h-[205px] md:h-auto md:aspect-[16/10]">
               <img
                 src={p.img}
                 alt={`${p.title} preview`}
                 loading="lazy"
-                className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
             </div>
           </div>
@@ -709,6 +727,7 @@ function Card({ p, progress }) {
 
 function SnakeProjectCard({ indexNum, progress }) {
   const prefersReduced = useReducedMotion();
+  const isDesktop = useIsDesktop();
   const [hovered, setHovered] = useState(false);
   const mx = useMotionValue(0), my = useMotionValue(0);
   const rx = useSpring(0, { stiffness: 260, damping: 24 });
@@ -719,7 +738,7 @@ function SnakeProjectCard({ indexNum, progress }) {
   const numStr = String(indexNum).padStart(2, '0');
 
   const handleMove = (e) => {
-    if (prefersReduced) return;
+    if (prefersReduced || e.pointerType !== 'mouse') return;
     const r = e.currentTarget.getBoundingClientRect();
     const px = e.clientX - r.left;
     const py = e.clientY - r.top;
@@ -738,15 +757,15 @@ function SnakeProjectCard({ indexNum, progress }) {
   return (
     <motion.div
       style={prefersReduced ? undefined : { perspective: 1100, rotateX: rx, rotateY: ry }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHovered(true); }}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
       data-cursor="Play"
-      className="card-grad-border group relative w-[86vw] shrink-0 rounded-[28px] p-[1.5px] shadow-[0_24px_60px_rgba(20,10,45,0.34)] md:w-[68vw] lg:w-[62vw] max-w-[860px]"
+      className="card-grad-border group relative h-[68svh] min-h-[440px] max-h-[540px] w-[88vw] max-w-[860px] shrink-0 rounded-[24px] p-[1.5px] shadow-[0_24px_60px_rgba(20,10,45,0.34)] sm:w-[82vw] sm:rounded-[28px] md:h-[62vh] md:min-h-[460px] md:max-h-[560px] md:w-[80vw] lg:w-[62vw]"
     >
       <article
         style={{ backgroundColor: '#F4F0FD' }}
-        className="relative grid h-auto max-h-[78vh] grid-cols-1 gap-3 overflow-hidden rounded-[26.5px] p-3 text-[var(--ink)] sm:p-3.5 md:h-[64vh] md:max-h-[560px] md:min-h-[400px] md:grid-cols-12 md:items-center md:gap-4 md:p-3.5"
+        className="relative flex h-full flex-col justify-between gap-2 overflow-hidden rounded-[22.5px] p-3 text-[var(--ink)] sm:gap-3 sm:rounded-[26.5px] sm:p-4 md:grid md:grid-cols-12 md:items-center md:gap-4 md:p-4"
       >
         {!prefersReduced && (
           <motion.div
@@ -758,30 +777,30 @@ function SnakeProjectCard({ indexNum, progress }) {
         )}
 
         {/* Outlined 07 positioned behind left column */}
-        <span aria-hidden="true" className="outlined-num pointer-events-none absolute left-4 top-2 z-0 select-none font-bold text-[4.2rem] leading-none tracking-tighter opacity-40 md:left-5 md:top-3 md:text-[5.5rem]">
+        <span aria-hidden="true" className="outlined-num pointer-events-none absolute right-4 top-2 z-0 select-none font-bold text-[3.5rem] leading-none tracking-tighter opacity-35 md:left-5 md:right-auto md:top-3 md:text-[5.5rem] md:opacity-40">
           {numStr}
         </span>
 
         {/* Compact left text column */}
-        <motion.div style={prefersReduced ? undefined : { x: textX }} className="relative z-10 flex flex-col justify-between gap-3 px-2 py-1 md:col-span-4 md:h-full md:py-3">
+        <motion.div style={prefersReduced || !isDesktop ? undefined : { x: textX }} className="relative z-10 flex shrink-0 flex-col justify-between gap-1.5 px-1 py-0.5 sm:gap-2.5 sm:px-2 md:col-span-4 md:h-full md:py-3">
           <div>
-            <span className="mono inline-flex items-center gap-2 rounded-full border border-[var(--violet)]/25 bg-[#E6DDFD] px-3 py-1 text-[var(--violet)]">
+            <span className="mono inline-flex items-center gap-2 rounded-full border border-[var(--violet)]/25 bg-[#E6DDFD] px-2.5 py-0.5 text-[10px] text-[var(--violet)] sm:px-3 sm:py-1 sm:text-[0.72rem]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--teal)]" aria-hidden="true" />
               Project {numStr} - building...
             </span>
           </div>
 
           <div>
-            <h3 className="text-xl font-bold tracking-tighter text-[var(--ink)] sm:text-2xl md:text-3xl">
+            <h3 className="text-lg font-bold tracking-tighter text-[var(--ink)] sm:text-2xl md:text-3xl">
               Next up in the lab
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)] sm:text-sm">
+            <p className="mt-1 text-[11px] leading-snug text-[var(--ink-muted)] sm:mt-1.5 sm:text-sm sm:leading-relaxed">
               The next one is still compiling. Fix a few bugs while you wait.
             </p>
           </div>
 
           <div>
-            <div className="mono mb-1.5 flex items-center justify-between text-[10px] text-[var(--ink-muted)]">
+            <div className="mono mb-1 flex items-center justify-between text-[9px] text-[var(--ink-muted)] sm:mb-1.5 sm:text-[10px]">
               <span>Compile queue</span>
               <span>Almost there</span>
             </div>
@@ -798,7 +817,7 @@ function SnakeProjectCard({ indexNum, progress }) {
         </motion.div>
 
         {/* Dominant right column for Snake board */}
-        <motion.div style={prefersReduced ? undefined : { x: previewX }} className="relative z-10 flex h-full items-center justify-center md:col-span-8">
+        <motion.div style={prefersReduced || !isDesktop ? undefined : { x: previewX }} className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center md:col-span-8 md:h-full">
           <Suspense
             fallback={
               <div className="h-[240px] w-full rounded-2xl border border-[var(--line)] bg-white/75 md:h-full" />
@@ -819,7 +838,10 @@ function Projects({ lenisRef }) {
   const [activeIdx, setActiveIdx] = useState(0);
 
   useEffect(() => {
-    const m = () => setDist(Math.max(0, track.current.scrollWidth - window.innerWidth + 80));
+    const m = () => {
+      const pad = window.innerWidth < 768 ? 32 : 80;
+      setDist(Math.max(0, track.current.scrollWidth - window.innerWidth + pad));
+    };
     m();
     const ro = new ResizeObserver(m);
     if (track.current) ro.observe(track.current);
@@ -858,12 +880,12 @@ function Projects({ lenisRef }) {
       id="projects"
       ref={ref}
       style={{
-        height: `calc(100vh + ${dist}px)`,
+        height: `calc(100svh + ${dist}px)`,
         background: 'linear-gradient(155deg, var(--stage) 0%, var(--stage-end) 100%)',
       }}
-      className="relative rounded-[2.5rem] text-[var(--bg)]"
+      className="relative rounded-[1.75rem] text-[var(--bg)] sm:rounded-[2.5rem]"
     >
-      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-20">
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden pt-16 pb-4 sm:pt-20 sm:pb-6">
         {/* Blurred pastel blobs and drifting outlined project names behind rail */}
         <div
           aria-hidden="true"
@@ -885,13 +907,13 @@ function Projects({ lenisRef }) {
           ))}
         </motion.div>
 
-        <div className="relative z-10 flex flex-col gap-3 px-6 md:flex-row md:items-end md:justify-between md:px-10">
+        <div className="relative z-10 flex flex-col gap-2 px-5 sm:gap-3 sm:px-6 md:flex-row md:items-end md:justify-between md:px-10">
           <div>
-            <h2 className="text-5xl md:text-8xl font-bold tracking-tighter uppercase text-[var(--bg)]">
+            <h2 className="text-4xl font-bold tracking-tighter uppercase text-[var(--bg)] sm:text-5xl md:text-8xl">
               <Words text="Selected" /> <span className="serif normal-case text-[var(--pink)]"><Words text="work" delay={0.1} /></span>
             </h2>
             {/* Segmented clickable progress indicator */}
-            <div className="mt-3 flex flex-wrap items-center gap-2" role="tablist" aria-label="Jump to project">
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-3 sm:gap-2" role="tablist" aria-label="Jump to project">
               <span className="mono mr-1 text-[var(--lavender)]">01 – 0{totalCards}</span>
               {indicators.map((item, idx) => {
                 const isCur = activeIdx === idx;
@@ -902,7 +924,7 @@ function Projects({ lenisRef }) {
                     onClick={() => jumpToCard(idx)}
                     aria-label={`Jump to project ${item.n}: ${item.title}`}
                     aria-selected={isCur}
-                    className={`h-2 rounded-full transition-all ${isCur ? 'w-8 bg-[var(--pink)]' : 'w-3 bg-white/25 hover:bg-white/50'}`}
+                    className={`h-2 rounded-full transition-all ${isCur ? 'w-7 bg-[var(--pink)] sm:w-8' : 'w-2.5 bg-white/25 hover:bg-white/50 sm:w-3'}`}
                   />
                 );
               })}
@@ -911,7 +933,7 @@ function Projects({ lenisRef }) {
           <span className="mono hidden text-[var(--lavender)] md:block">{totalCards} cards · keep scrolling →</span>
         </div>
 
-        <motion.div ref={track} style={{ x }} className="relative z-10 mt-6 flex items-center gap-6 px-6 md:mt-8 md:px-10">
+        <motion.div ref={track} style={{ x }} className="relative z-10 mt-4 flex items-stretch gap-4 px-5 sm:mt-6 sm:gap-6 sm:px-6 md:mt-8 md:px-10">
           {PROJECTS.map((p) => <Card key={p.n} p={p} progress={scrollYProgress} />)}
           <SnakeProjectCard indexNum={snakeNum} progress={scrollYProgress} />
         </motion.div>
@@ -922,13 +944,13 @@ function Projects({ lenisRef }) {
 
 function Skills() {
   return (
-    <section id="skills" className="relative overflow-hidden border-t border-[var(--line)] bg-[var(--bg)] px-6 pt-28 pb-28 text-[var(--ink)] md:px-10">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+    <section id="skills" className="relative overflow-hidden border-t border-[var(--line)] bg-[var(--bg)] px-5 pt-20 pb-20 text-[var(--ink)] sm:px-6 sm:pt-28 sm:pb-28 md:px-10">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
         <p className="mono font-medium text-[var(--violet)]">( Toolkit )</p>
-        <p className="mono text-[var(--ink-muted)]">{SKILLS.length} interactive tools · sweep to push · grab to throw</p>
+        <p className="mono text-[10px] text-[var(--ink-muted)] sm:text-[0.72rem]">{SKILLS.length} interactive tools · sweep to push · grab to throw</p>
       </div>
-      <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <h2 className="text-5xl font-bold tracking-tighter text-[var(--ink)] md:text-8xl">
+      <div className="flex flex-col gap-3 sm:gap-5 md:flex-row md:items-end md:justify-between">
+        <h2 className="text-4xl font-bold tracking-tighter text-[var(--ink)] sm:text-5xl md:text-8xl">
           <Words text="Tools I" />{' '}
           <span className="serif font-normal italic text-[var(--violet)]">
             <Words text="reach for" delay={0.08} />
@@ -975,13 +997,13 @@ function Contact() {
     <section
       id="contact"
       style={{ background: 'linear-gradient(135deg, var(--lavender) 0%, var(--pink) 100%)' }}
-      className="relative overflow-hidden rounded-t-[2.5rem] px-6 pb-8 pt-28 text-[var(--ink)] md:px-10"
+      className="relative overflow-hidden rounded-t-[1.75rem] px-5 pb-8 pt-20 text-[var(--ink)] sm:rounded-t-[2.5rem] sm:px-6 sm:pt-28 md:px-10"
     >
-      <p className="mono mb-6 text-[var(--ink)]">( Contact )</p>
-      <h2 className="text-[16vw] font-bold leading-[0.85] tracking-tighter uppercase text-[var(--ink)]">
+      <p className="mono mb-4 text-[var(--ink)] sm:mb-6">( Contact )</p>
+      <h2 className="text-[15.5vw] font-bold leading-[0.85] tracking-tighter uppercase text-[var(--ink)] sm:text-[16vw]">
         <Words text="Let’s" /> <span className="serif normal-case text-[var(--stage)]"><Words text="talk." delay={0.15} /></span>
       </h2>
-      <div className="mt-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <div className="mt-8 flex flex-col gap-5 sm:mt-12 sm:gap-6 md:flex-row md:items-center md:justify-between">
         <Magnetic className="max-w-full">
           <a
             href={`mailto:${LINKS.email}`}
@@ -1010,12 +1032,12 @@ function Contact() {
           ))}
         </div>
       </div>
-      <div className="mt-20 grid gap-6 border-t border-[var(--ink)]/20 pt-6 text-sm md:grid-cols-3">
+      <div className="mt-14 grid gap-5 border-t border-[var(--ink)]/20 pt-6 text-sm sm:mt-20 sm:gap-6 md:grid-cols-3">
         <p><span className="mono block opacity-75">Currently</span>Co-Secretary, IEEE PELS · 3rd-year B.Tech CSE, VIT Vellore</p>
         <p><span className="mono block opacity-75">Looking for</span>Summer internships 2027 in frontend and full-stack roles</p>
         <p><span className="mono block opacity-75">Elsewhere</span>Vellore, Tamil Nadu, India</p>
       </div>
-      <p className="mono mt-16 opacity-75">© 2026 Abhinav Sharma · Vellore, IN</p>
+      <p className="mono mt-10 opacity-75 sm:mt-16">© 2026 Abhinav Sharma · Vellore, IN</p>
     </section>
   );
 }
