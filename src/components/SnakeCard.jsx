@@ -251,6 +251,7 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
   const canvasRef = useRef(null);
   const touchStartRef = useRef(null);
   const hoveredRef = useRef(false);
+  const tickMetaRef = useRef({ acc: 0, stepMs: 116, ateThisStep: false, redirectedThisStep: false });
   const spritesRef = useRef({ cell: 0, dpr: 0, bug: null, coffee: null });
 
   const [boardPx, setBoardPx] = useState(280);
@@ -325,6 +326,7 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
     };
     setScore(0);
     setToastOpen(false);
+    tickMetaRef.current = { acc: 0, stepMs: 116, ateThisStep: false, redirectedThisStep: false };
   }, []);
 
   const startGame = useCallback(() => {
@@ -336,8 +338,34 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
 
   const queueDir = useCallback((nextDir) => {
     const st = stateRef.current;
+    const meta = tickMetaRef.current;
     const lastPlanned = st.queue.length ? st.queue[st.queue.length - 1] : st.dir;
     if (nextDir === lastPlanned || nextDir === OPPOSITE[lastPlanned]) return;
+
+    // Early-step turn redirect: if head visually just started leaving prevSnake[0], pivot in the current grid
+    if (
+      st.queue.length === 0 &&
+      !meta.ateThisStep &&
+      !meta.redirectedThisStep &&
+      meta.stepMs > 0 &&
+      meta.acc / meta.stepMs < 0.48 &&
+      st.prevSnake.length > 0
+    ) {
+      const origin = st.prevSnake[0];
+      const d = DIRS[nextDir];
+      const rx = (origin.x + d.x + GRID) % GRID;
+      const ry = (origin.y + d.y + GRID) % GRID;
+      const hitsFood = rx === st.food.x && ry === st.food.y;
+      const hitSelf = st.snake.slice(1).some((s) => s.x === rx && s.y === ry);
+      if (!hitsFood && !hitSelf) {
+        st.snake[0] = { x: rx, y: ry };
+        st.dir = nextDir;
+        meta.redirectedThisStep = true;
+        meta.acc = Math.min(meta.acc, meta.stepMs * 0.14);
+        return;
+      }
+    }
+
     if (st.queue.length < 2) st.queue.push(nextDir);
   }, []);
 
@@ -664,17 +692,19 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
 
     let rafId = 0;
     let last = performance.now();
-    let acc = 0;
+    tickMetaRef.current.acc = 0;
 
     const tick = (now) => {
       const dt = Math.min(now - last, 100);
       last = now;
-      acc += dt;
+      const meta = tickMetaRef.current;
+      meta.acc += dt;
 
       const stepMs =
         mode === 'idle'
-          ? 220
-          : Math.max(82, 138 - Math.floor(stateRef.current.score / 5) * 9);
+          ? 210
+          : Math.max(74, 116 - Math.floor(stateRef.current.score / 5) * 8);
+      meta.stepMs = stepMs;
 
       const st = stateRef.current;
 
@@ -686,8 +716,10 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
         st.foodSpawnedAt = now;
       }
 
-      while (acc >= stepMs) {
-        acc -= stepMs;
+      while (meta.acc >= stepMs) {
+        meta.acc -= stepMs;
+        meta.redirectedThisStep = false;
+        meta.ateThisStep = false;
 
         if (mode === 'idle') {
           st.prevSnake = st.snake.map((s) => ({ ...s }));
@@ -741,6 +773,7 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
           st.snake = nextSnake;
 
           if (ate) {
+            meta.ateThisStep = true;
             const pts = st.foodType === 'coffee' ? 2 : 1;
             const cell = spritesRef.current.cell || 16;
             const ex = (st.food.x + 0.5) * cell;
@@ -778,7 +811,7 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
         }
       }
 
-      const interp = Math.min(1, acc / stepMs);
+      const interp = Math.min(1, meta.acc / stepMs);
       drawBoard(now, interp);
       rafId = requestAnimationFrame(tick);
     };
@@ -866,19 +899,24 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
     touchStartRef.current = { x: t.clientX, y: t.clientY };
   };
 
-  const handleTouchEnd = (e) => {
+  const handleTouchMove = (e) => {
     if (!touchStartRef.current || mode !== 'playing') return;
-    const t = e.changedTouches[0];
+    const t = e.touches[0];
     if (!t) return;
     const dx = t.clientX - touchStartRef.current.x;
     const dy = t.clientY - touchStartRef.current.y;
-    touchStartRef.current = null;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 14) return;
     if (Math.abs(dx) > Math.abs(dy)) {
       queueDir(dx > 0 ? 'RIGHT' : 'LEFT');
     } else {
       queueDir(dy > 0 ? 'DOWN' : 'UP');
     }
+    // Reset anchor so rapid multi-direction swipes work without lifting finger
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleTouchEnd = () => {
+    touchStartRef.current = null;
   };
 
   return (
@@ -908,6 +946,7 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
           animate={prefersReduced || pulseKey === 0 ? undefined : { scale: [1, 1.012, 1] }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
           onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
           style={{ width: boardPx, height: boardPx, touchAction: mode === 'playing' ? 'none' : 'pan-y' }}
           className="relative overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg)]/90"
