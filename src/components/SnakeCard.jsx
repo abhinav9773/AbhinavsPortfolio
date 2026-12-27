@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 const GRID = 18;
 const BEST_KEY = 'abhinav_snake_best_v1';
@@ -244,7 +244,7 @@ function buildCoffeeSprite(cellPx, dpr) {
   return off;
 }
 
-export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onScoreChange }) {
+export default function SnakeCard({ onScoreChange }) {
   const prefersReduced = useReducedMotion();
   const rootRef = useRef(null);
   const stageAreaRef = useRef(null);
@@ -260,7 +260,6 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
   const [best, setBest] = useState(() => readBest());
   const [announcement, setAnnouncement] = useState('Snake mini-game ready. Press Play to start.');
   const [pulseKey, setPulseKey] = useState(0);
-  const [toastOpen, setToastOpen] = useState(false);
 
   const initial = initialSnake();
   const stateRef = useRef({
@@ -278,7 +277,6 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
     pops: [],
     rings: [],
     floats: [],
-    easterShown: false,
   });
 
   // Measure right-column space and size board to fill min(width, height - header/hint)
@@ -322,10 +320,8 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
       pops: [],
       rings: [],
       floats: [],
-      easterShown: false,
     };
     setScore(0);
-    setToastOpen(false);
     tickMetaRef.current = { acc: 0, stepMs: 116, ateThisStep: false, redirectedThisStep: false };
   }, []);
 
@@ -368,13 +364,6 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
 
     if (st.queue.length < 2) st.queue.push(nextDir);
   }, []);
-
-  // Auto-dismiss the 10-point fun-fact toast after 5.5s
-  useEffect(() => {
-    if (!toastOpen) return;
-    const t = setTimeout(() => setToastOpen(false), 5500);
-    return () => clearTimeout(t);
-  }, [toastOpen]);
 
   const drawBoard = useCallback((nowMs = 0, interp = 1) => {
     const canvas = canvasRef.current;
@@ -797,10 +786,6 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
 
             setScore(st.score);
             onScoreChange?.(st.score);
-            if (st.score >= 10 && !st.easterShown) {
-              st.easterShown = true;
-              setToastOpen(true);
-            }
             setBest((prev) => {
               const nextBest = Math.max(prev, st.score);
               if (nextBest > prev) writeBest(nextBest);
@@ -997,29 +982,6 @@ export default function SnakeCard({ email = 'abhinavsharma9773@gmail.com', onSco
               </button>
             </div>
           )}
-
-          {/* 10-point fun fact toast overlay inside bottom of board (fades without taking layout space) */}
-          <AnimatePresence>
-            {toastOpen && (
-              <motion.div
-                initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                transition={{ duration: 0.25 }}
-                className="absolute inset-x-2 bottom-2 z-20 rounded-xl border border-[var(--line)] bg-white/95 px-3 py-2 text-[11px] leading-snug text-[var(--ink)] shadow-md backdrop-blur-sm"
-              >
-                <span>Fun fact: built a hackathon problem-allocation app in 4h for 150+ players. </span>
-                <a
-                  href={`mailto:${email}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-[var(--violet)] underline underline-offset-4"
-                >
-                  Say hi ↗
-                </a>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </motion.div>
 
         {/* Single-line hint directly below board */}

@@ -854,7 +854,7 @@ function SnakeProjectCard({ indexNum, progress }) {
               <div className="h-[240px] w-full rounded-2xl border border-[var(--line)] bg-white/75 md:h-full" />
             }
           >
-            <SnakeCard email={LINKS.email} />
+            <SnakeCard />
           </Suspense>
         </motion.div>
       </article>
