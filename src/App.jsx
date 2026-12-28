@@ -8,6 +8,7 @@ import HeroScene from './three/Scene';
 import Preloader from './components/Preloader';
 import SkillsPit from './components/SkillsPit';
 import Logo from './components/Logo';
+import ProblemSolving from './components/ProblemSolving';
 import PlacementPilotImg from './assets/projects/PlacementPilot.png';
 import UrbanWatchImg from './assets/projects/UrbanWatch.png';
 import OSTutorImg from './assets/projects/OSTutor.png';
@@ -171,7 +172,7 @@ function ScrollParagraph({ text }) {
 let preloaderPlayed = false;
 
 /* ---------- SECTIONS ---------- */
-const NAV_ITEMS = ['Work', 'Projects', 'Skills', 'Contact'];
+const NAV_ITEMS = ['Work', 'Projects', 'Skills', 'Solving', 'Contact'];
 
 function Nav({ lenisRef }) {
   const { scrollYProgress } = useScroll();
@@ -285,7 +286,7 @@ function Nav({ lenisRef }) {
                   key={l}
                   href={`#${id}`}
                   onClick={(e) => scrollTo(e, `#${id}`)}
-                  className="mono relative rounded-full px-3 py-1.5 text-[var(--ink)] transition-colors"
+                  className="mono relative rounded-full px-2.5 py-1.5 text-[var(--ink)] transition-colors lg:px-3"
                 >
                   {isActive && (
                     <motion.span
@@ -1132,7 +1133,7 @@ export default function App() {
         )}
       </AnimatePresence>
       <Cursor /><Nav lenisRef={lenisRef} />
-      <main><Hero ready={heroReady} /><Marquee /><About /><Work /><Projects lenisRef={lenisRef} /><Skills /><Contact /></main>
+      <main><Hero ready={heroReady} /><Marquee /><About /><Work /><Projects lenisRef={lenisRef} /><Skills /><ProblemSolving /><Contact /></main>
     </>
   );
 }
