@@ -7,6 +7,7 @@ import Lenis from 'lenis';
 import HeroScene from './three/Scene';
 import Preloader from './components/Preloader';
 import SkillsPit from './components/SkillsPit';
+import Logo from './components/Logo';
 import PlacementPilotImg from './assets/projects/PlacementPilot.png';
 import UrbanWatchImg from './assets/projects/UrbanWatch.png';
 import OSTutorImg from './assets/projects/OSTutor.png';
@@ -265,8 +266,14 @@ function Nav({ lenisRef }) {
           aria-label="Primary"
           className="pointer-events-auto relative flex w-full max-w-[720px] items-center justify-between overflow-hidden rounded-full border border-[var(--line)] bg-[var(--nav-surface)] px-3.5 py-2 text-[var(--ink)] backdrop-blur-md shadow-[0_12px_36px_rgba(42,27,77,0.10)] sm:px-4 sm:py-2.5"
         >
-          <a href="#top" onClick={(e) => scrollTo(e, '#top')} className="px-2 font-bold tracking-tight" data-cursor="Top">
-            AS<span className="serif text-[var(--violet)]">.</span>
+          <a
+            href="#top"
+            onClick={(e) => scrollTo(e, '#top')}
+            aria-label="Abhinav Sharma — Back to top"
+            className="flex shrink-0 items-center px-1.5"
+            data-cursor="Top"
+          >
+            <Logo variant="mark" interactive className="h-7 w-7 sm:h-8 sm:w-8" />
           </a>
 
           <div className="hidden items-center gap-1 md:flex">
@@ -338,8 +345,13 @@ function Nav({ lenisRef }) {
             className="fixed inset-0 z-[98] flex flex-col justify-between overflow-y-auto px-5 py-6 text-[var(--ink)] touch-none sm:px-6 md:hidden"
           >
             <div className="flex items-center justify-between">
-              <a href="#top" onClick={(e) => scrollTo(e, '#top')} className="text-lg font-bold tracking-tight">
-                AS<span className="serif text-[var(--violet)]">.</span>
+              <a
+                href="#top"
+                onClick={(e) => scrollTo(e, '#top')}
+                aria-label="Abhinav Sharma — Back to top"
+                className="flex items-center"
+              >
+                <Logo variant="wordmark" tone="plum" className="h-7 w-auto" />
               </a>
               <button
                 type="button"
@@ -1068,7 +1080,10 @@ function Contact() {
         <p><span className="mono block opacity-75">Looking for</span>Summer internships 2027 in frontend and full-stack roles</p>
         <p><span className="mono block opacity-75">Elsewhere</span>Vellore, Tamil Nadu, India</p>
       </div>
-      <p className="mono mt-10 opacity-75 sm:mt-16">© 2026 Abhinav Sharma · Vellore, IN</p>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 sm:mt-16">
+        <Logo variant="wordmark" tone="plum" className="h-7 w-auto" />
+        <p className="mono opacity-75">© 2026 Abhinav Sharma · Vellore, IN</p>
+      </div>
     </section>
   );
 }
